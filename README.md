@@ -1,12 +1,35 @@
-<p><img src="public/planscope-logo.svg" width="260" alt="PlanScope" /></p>
+<p align="center"><img src="public/planscope-logo.svg" width="260" alt="PlanScope" /></p>
 
-PostgreSQL EXPLAIN analysis, execution trees, and query plan comparison in the browser.
+<p align="center">PostgreSQL EXPLAIN analysis, execution trees, and query plan comparison in the browser.</p>
+
+<p align="center">
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-149ECA?style=plastic&logo=react&logoColor=white" alt="React" /></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=plastic&logo=typescript&logoColor=white" alt="TypeScript" /></a>
+  <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-646CFF?style=plastic&logo=vite&logoColor=white" alt="Vite" /></a>
+</p>
+
+<p align="center">
+  <a href="https://www.postgresql.org/docs/current/using-explain.html"><img src="https://img.shields.io/badge/PostgreSQL%20EXPLAIN-4169E1?style=plastic&logo=postgresql&logoColor=white" alt="PostgreSQL EXPLAIN" /></a>
+  <a href="https://vitest.dev/"><img src="https://img.shields.io/badge/Vitest-5C7C2F?style=plastic&logo=vitest&logoColor=white" alt="Vitest" /></a>
+  <a href="https://playwright.dev/"><img src="https://img.shields.io/badge/Playwright-2EAD33?style=plastic&logoColor=white" alt="Playwright" /></a>
+</p>
 
 PlanScope turns PostgreSQL `EXPLAIN` JSON into a compact execution tree, review signals, and a before/after comparison. It helps answer a practical question: _did that database change actually improve this query?_
 
 Built with React, TypeScript, and Vite, with locally bundled Inter typography. Analysis happens in the browser, with no database credentials, AI service, or backend required.
 
-![PlanScope exploring a captured PostgreSQL query plan](docs/screenshot.png)
+<p align="center">
+  <a href="docs/screenshot.png"><img src="docs/screenshot.png" alt="PlanScope exploring a captured PostgreSQL query plan" width="960" /></a>
+</p>
+
+<details>
+<summary>View the mobile workbench</summary>
+
+<p align="center">
+  <a href="docs/mobile.png"><img src="docs/mobile.png" alt="PlanScope execution tree and node inspector on mobile" width="390" /></a>
+</p>
+
+</details>
 
 ## What it does
 
