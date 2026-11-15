@@ -85,6 +85,7 @@ export function PlanTree({ plan, selectedId, onSelect }: Props) {
           </button>
           <button
             className="text-button"
+            disabled={Boolean(search)}
             onClick={() => setCollapsed(new Set())}
           >
             Expand all <ChevronDown size={12} />
@@ -134,6 +135,7 @@ export function PlanTree({ plan, selectedId, onSelect }: Props) {
         </div>
         <ul className="plan-nodes" aria-label="Execution plan operations">
           {visible.map((node) => {
+            const expanded = Boolean(search) || !collapsed.has(node.id);
             const error = estimateError(node);
             const flagged =
               error && (error.factor === null || error.factor >= 10);
@@ -155,11 +157,17 @@ export function PlanTree({ plan, selectedId, onSelect }: Props) {
                   {node.children.length > 0 ? (
                     <button
                       className="collapse-button"
-                      aria-label={`${collapsed.has(node.id) ? "Expand" : "Collapse"} ${node.type} node ${node.id}`}
-                      aria-expanded={!collapsed.has(node.id)}
+                      aria-label={`${expanded ? "Collapse" : "Expand"} ${node.type} node ${node.id}`}
+                      aria-expanded={expanded}
+                      disabled={Boolean(search)}
+                      title={
+                        search
+                          ? "Clear operation search to change expanded branches"
+                          : undefined
+                      }
                       onClick={() => toggle(node.id)}
                     >
-                      {collapsed.has(node.id) ? (
+                      {!expanded ? (
                         <ChevronRight size={16} />
                       ) : (
                         <ChevronDown size={16} />

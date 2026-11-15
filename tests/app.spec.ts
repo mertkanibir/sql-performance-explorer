@@ -347,6 +347,15 @@ test("finds operations with ancestor context, recovers empty searches, and prese
   await expect(
     page.getByRole("button", { name: "Inspect Sort node 1.1", exact: true }),
   ).toBeVisible();
+  const ancestor = page.getByRole("button", {
+    name: "Collapse Limit node 1",
+    exact: true,
+  });
+  await expect(ancestor).toHaveAttribute("aria-expanded", "true");
+  await expect(ancestor).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Expand all", exact: true }),
+  ).toBeDisabled();
   await page
     .getByRole("button", { name: "Inspect Seq Scan node 1.1.1", exact: true })
     .click();
