@@ -10,7 +10,6 @@ import {
   Trash2,
   TriangleAlert,
   Bookmark,
-  Focus,
   GitBranch,
   Code2,
   Timer,
@@ -186,23 +185,17 @@ export default function App() {
       <a className="skip-link" href="#main-content">
         Skip to analysis
       </a>
+      <header className="application-bar">
+        <a className="app-name" href="#" onClick={(event) => { event.preventDefault(); setView('analyze'); }}>
+          <img src="/planscope-mark.svg" width="30" height="30" alt="" />
+          <span>PlanScope</span>
+          <span className="product-type">PostgreSQL / EXPLAIN</span>
+        </a>
+        <span className="local-indicator"><span aria-hidden="true" /> Local workspace</span>
+      </header>
       <div className="workspace-layout">
         <aside className="library-panel" aria-label="Plan library">
-          <a
-            className="app-name"
-            href="#"
-            onClick={(event) => {
-              event.preventDefault();
-              setView('analyze');
-            }}
-          >
-            <span className="product-icon">
-              <Focus size={23} strokeWidth={1.7} />
-            </span>
-            <span>
-              PlanScope<small>PostgreSQL plan inspector</small>
-            </span>
-          </a>
+          <div className="rail-label">WORKSPACE <span>01</span></div>
           <nav aria-label="Main navigation">
             {(
               [
@@ -223,7 +216,7 @@ export default function App() {
             ))}
           </nav>
           <section className="sample-library">
-            <h2>Example plans</h2>
+            <h2>Sample captures <span>03</span></h2>
             <div className="sample-list">
               <button
                 className={activeSample === 'baseline' ? 'sample-button selected' : 'sample-button'}
@@ -284,7 +277,10 @@ export default function App() {
               )}
             </div>
           </section>
-          <p className="library-note">Saved plans are stored in this browser.</p>
+          <div className="rail-footer">
+            <span className="rail-caption">LOCAL PROCESSING</span>
+            <p className="library-note">Plans stay on this device. No database connection required.</p>
+          </div>
           <a
             className="documentation-link"
             href="https://www.postgresql.org/docs/current/using-explain.html"
@@ -296,6 +292,7 @@ export default function App() {
         </aside>
         <main id="main-content" className="main-stage">
           <div className="view-content" key={view}>
+            <div className="workspace-trail">Workspace <span>/</span> {view === 'compare' ? 'Comparison' : view === 'guide' ? 'Capture guide' : 'Query inspection'}</div>
             <div className="page-heading">
               <div>
                 <h1>
@@ -410,6 +407,12 @@ export default function App() {
                     </div>
                   </div>
                   <p className="document-source">{analysis.source}</p>
+                  {activeSample && view === 'analyze' ? (
+                    <details className="capture-query" open>
+                      <summary>Captured statement <span>sample.sql · SELECT</span></summary>
+                      <pre><span className="sql-keyword">SELECT</span> id, total, created_at <span className="sql-keyword">FROM</span> planscope_orders{'\n'}<span className="sql-keyword">WHERE</span> customer_id = <span className="sql-literal">4242</span> <span className="sql-keyword">AND</span> status = <span className="sql-literal">'paid'</span>{'\n'}<span className="sql-keyword">ORDER BY</span> created_at <span className="sql-keyword">DESC LIMIT</span> <span className="sql-literal">20</span>;</pre>
+                    </details>
+                  ) : null}
                 </section>
                 {view === 'analyze' ? (
                   <>
