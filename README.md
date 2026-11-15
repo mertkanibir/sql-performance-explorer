@@ -1,18 +1,6 @@
-<h1 align="center">PlanScope</h1>
+<p><img src="public/planscope-logo.svg" width="260" alt="PlanScope" /></p>
 
-<p align="center">PostgreSQL EXPLAIN analysis, execution trees, and query plan comparison in the browser.</p>
-
-<p align="center">
-  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-149ECA?style=plastic&logo=react&logoColor=white" alt="React" /></a>
-  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=plastic&logo=typescript&logoColor=white" alt="TypeScript" /></a>
-  <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-646CFF?style=plastic&logo=vite&logoColor=white" alt="Vite" /></a>
-</p>
-
-<p align="center">
-  <a href="https://www.postgresql.org/docs/current/using-explain.html"><img src="https://img.shields.io/badge/PostgreSQL%20EXPLAIN-4169E1?style=plastic&logo=postgresql&logoColor=white" alt="PostgreSQL EXPLAIN" /></a>
-  <a href="https://vitest.dev/"><img src="https://img.shields.io/badge/Vitest-5C7C2F?style=plastic&logo=vitest&logoColor=white" alt="Vitest" /></a>
-  <a href="https://playwright.dev/"><img src="https://img.shields.io/badge/Playwright-2EAD33?style=plastic" alt="Playwright" /></a>
-</p>
+PostgreSQL EXPLAIN analysis, execution trees, and query plan comparison in the browser.
 
 PlanScope turns PostgreSQL `EXPLAIN` JSON into a compact execution tree, review signals, and a before/after comparison. It helps answer a practical question: _did that database change actually improve this query?_
 
@@ -23,14 +11,15 @@ Built with React, TypeScript, and Vite, with locally bundled Inter typography. A
 ## What it does
 
 - Paste or upload PostgreSQL JSON and get actionable parse errors.
-- Follow a collapsible execution tree and inspect any operation’s predicates, costs, rows, loops, buffers, and original JSON.
+- Search operations by type, relation, index, or node ID while preserving each match’s ancestor context. Expand or collapse the full tree.
+- Inspect any operation’s predicates, costs, rows, loops, buffers, and original JSON. Cost and buffer groups expand when needed.
 - Compare estimated and actual **rows per loop**, including zero-row and never-executed operations.
 - Inspect deterministic signals for large cardinality differences, selective sequential scans, disk sorts, repeated operations, and parallel work.
 - Compare statement execution times, root planner costs, node counts, and tree shapes.
 - Save up to 20 analyses in browser-local storage, reload them, or delete them.
 - Export a Markdown report with provenance, node measurements, signals, comparisons, and interpretation limits.
 - Work with ordinary `EXPLAIN`, `EXPLAIN ANALYZE`, and `ANALYZE` with `TIMING OFF`.
-- Brief entrances on navigation, node selection, and dialogs; reduced-motion preferences disable movement. Selecting a node keeps the main surface steady and preserves keyboard focus.
+- A compact workbench with a visible sample statement, quiet state changes, keyboard focus indicators, and mobile layouts down to 320 px. Selecting an operation preserves keyboard focus.
 
 ## Run locally
 
@@ -115,6 +104,8 @@ The application has one input boundary: `parsePlan` validates JSON before it bec
 | Captures     | `demo/`                                  | Original PostgreSQL output, SQL, provenance, reproducible experiment |
 | Verification | `src/lib/*.test.ts`, `tests/app.spec.ts` | Numeric/structural behavior and full browser flows                   |
 
+The workbench layout, vector identity, color roles, and screenshot workflow are documented in [docs/DESIGN.md](docs/DESIGN.md).
+
 ### Decisions and tradeoffs
 
 **Local processing.** Query plans may expose table names and predicates. Keeping processing in the browser avoids a server trust boundary and makes a demo usable immediately. The tradeoff is device-local history without accounts, collaboration, or synchronization. Saved inputs are plain text in localStorage; deleting an analysis removes its persisted copy.
@@ -137,15 +128,17 @@ npm run test:e2e
 npm run experiment
 ```
 
-Verified locally on Node.js 24.21.0:
+Verified locally on Node.js 24.22.3:
 
 - **36 unit tests**: captured-plan parsing; wrapper/bare-node input; loops and zero loops; ordinary EXPLAIN and TIMING OFF; zero-row cardinality differences; malformed, oversized, deep, and numerically overflowing input; heuristics; comparison; report content; storage recovery and quota errors.
-- **10 Chromium browser stories**: tree selection/collapse/expand; saving and reload; invalid input and import; report download/content; estimates-only mode; real-plan comparison/import/swap; file upload; SQL download; Escape dismissal; mobile layout without page overflow; zero-time ANALYZE work bars; planner-cost labels for ordinary EXPLAIN and TIMING OFF; reduced-motion usability; focus preservation and steady main content during animated inspection.
+- **11 Chromium browser stories**: tree selection/collapse/expand; saving and reload; invalid input and import; report download/content; estimates-only mode; real-plan comparison/import/swap; file upload; SQL download; Escape dismissal; mobile layout without page overflow or clipped metric values at 320 px and 390 px; zero-time ANALYZE work bars; planner-cost labels for ordinary EXPLAIN and TIMING OFF; reduced-motion usability; focus preservation and steady main content during inspection; contextual search, empty-search recovery, collapse-state preservation, and expandable inspector measurements.
 - **Production build**: strict TypeScript check and Vite build.
 - **Reproducible database experiment**: original and indexed SQL return identical rows.
 - **Browser observation**: no uncaught page errors, no external network requests during the verified flows, and a 390 px mobile page with no document overflow.
 
-The GitHub Actions workflow runs clean installs, the unit suite, build, actual database experiment, and Chromium stories on Node 24. Failed browser traces are uploaded as artifacts. Screenshots in `docs/` were captured from the working local app after fonts loaded and entrance animations settled. A [short interaction recording](docs/motion-demo.webm) shows node selection, comparison, capture instructions, and the import dialog.
+The GitHub Actions workflow runs clean installs, the unit suite, build, actual database experiment, and Chromium stories on Node 24. Failed browser traces are uploaded as artifacts. Screenshots in `docs/` were refreshed from the working local app after fonts loaded. A [short interaction recording](docs/motion-demo.webm) shows node selection, comparison, capture instructions, and the import dialog.
+
+![The mobile workbench](docs/mobile.png)
 
 ## Limits
 
