@@ -1,32 +1,31 @@
-<p align="center"><img src="public/planscope-logo.svg" width="260" alt="PlanScope" /></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/planscope-dark.svg" />
+    <img src="public/planscope-logo.svg" width="260" alt="PlanScope" />
+  </picture>
+</p>
 
-<p align="center">PostgreSQL EXPLAIN analysis, execution trees, and query plan comparison in the browser.</p>
+<p align="center">Turn PostgreSQL EXPLAIN JSON into an interactive map. Inspect a scan, follow a join and compare query plans in your browser.</p>
 
 <p align="center">
-  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-149ECA?style=plastic&logo=react&logoColor=white" alt="React" /></a>
-  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=plastic&logo=typescript&logoColor=white" alt="TypeScript" /></a>
-  <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-646CFF?style=plastic&logo=vite&logoColor=white" alt="Vite" /></a>
+  <a href="#run-locally">Run locally</a> &nbsp; · &nbsp; <a href="docs/motion-demo.webm">Walkthrough</a> &nbsp; · &nbsp; <a href="#a-real-demo">Explore the samples</a> &nbsp; · &nbsp; <a href="#reproduce-the-experiment">Reproduce the experiment</a>
 </p>
 
 <p align="center">
-  <a href="https://www.postgresql.org/docs/current/using-explain.html"><img src="https://img.shields.io/badge/PostgreSQL%20EXPLAIN-4169E1?style=plastic&logo=postgresql&logoColor=white" alt="PostgreSQL EXPLAIN" /></a>
-  <a href="https://vitest.dev/"><img src="https://img.shields.io/badge/Vitest-5C7C2F?style=plastic&logo=vitest&logoColor=white" alt="Vitest" /></a>
-  <a href="https://playwright.dev/"><img src="https://img.shields.io/badge/Playwright-2EAD33?style=plastic&logoColor=white" alt="Playwright" /></a>
+  <a href="docs/preview.png"><img src="docs/preview.png" width="960" alt="PlanScope mapping a regional revenue hash join on desktop and an orders lookup on a phone" /></a>
 </p>
 
-PlanScope turns PostgreSQL `EXPLAIN` JSON into an interactive execution map. Follow a row from scan to result, inspect an expensive operation, then compare the same query before and after a database change.
-
-The dashboard opens on a recorded query over 200,000 orders. It runs in the browser with no database credentials or backend.
-
-<p align="center">
-  <a href="docs/screenshot.png"><img src="docs/screenshot.png" alt="PlanScope exploring a captured PostgreSQL query plan" width="960" /></a>
-</p>
+**Why scan 200,000 orders to return 20?** Select **Seq Scan** in the [original plan](docs/screenshot.png) to see where PostgreSQL discarded 199,980 rows. Open [the indexed plan](docs/indexed-plan.png) to see how the access path changed. Both recordings work without a database connection.
 
 <details>
-<summary>View the mobile workbench</summary>
+<summary>See the indexed lookup and mobile workbench</summary>
 
 <p align="center">
-  <a href="docs/mobile.png"><img src="docs/mobile.png" alt="PlanScope execution tree and node inspector on mobile" width="390" /></a>
+  <a href="docs/indexed-plan.png"><img src="docs/indexed-plan.png" width="960" alt="Bitmap index scan and heap scan feeding the sort and limit after indexing" /></a>
+</p>
+
+<p align="center">
+  <a href="docs/mobile.png"><img src="docs/mobile.png" width="390" alt="Execution map and selected operation on mobile" /></a>
 </p>
 
 </details>
@@ -155,6 +154,18 @@ The workbench layout, vector identity, color roles, and screenshot workflow are 
 **Small dependency surface.** The UI uses React and Lucide icons, native dialogs/downloads, and ordinary CSS. Fontsource bundles [Space Grotesk](docs/SPACE-GROTESK-LICENSE.txt), [Inter](docs/INTER-LICENSE.txt) and [IBM Plex Mono](docs/IBM-PLEX-MONO-LICENSE.txt) locally. Each link opens its OFL license. PGlite is used only for the reproducible developer experiment. No database engine is included in the production client bundle.
 
 ## Verification
+
+<p align="center">
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-149ECA?style=plastic&logo=react&logoColor=white" alt="React" /></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=plastic&logo=typescript&logoColor=white" alt="TypeScript" /></a>
+  <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-646CFF?style=plastic&logo=vite&logoColor=white" alt="Vite" /></a>
+</p>
+
+<p align="center">
+  <a href="https://www.postgresql.org/docs/current/using-explain.html"><img src="https://img.shields.io/badge/PostgreSQL%20EXPLAIN-4169E1?style=plastic&logo=postgresql&logoColor=white" alt="PostgreSQL EXPLAIN" /></a>
+  <a href="https://vitest.dev/"><img src="https://img.shields.io/badge/Vitest-5C7C2F?style=plastic&logo=vitest&logoColor=white" alt="Vitest" /></a>
+  <a href="https://playwright.dev/"><img src="https://img.shields.io/badge/Playwright-2EAD33?style=plastic&logoColor=white" alt="Playwright" /></a>
+</p>
 
 ```bash
 npm run test
