@@ -1,0 +1,64 @@
+/* Native import dialog */
+body:has(.import-dialog[open]) { overflow: hidden; }
+.import-dialog {
+  width: min(592px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 34px);
+  padding: clamp(17px, 3vw, 30px);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 80px #001b1660;
+  background: var(--surface);
+  color: var(--ink);
+}
+.import-dialog.drag-ready textarea { outline: 3px dashed var(--green); background: #eef8df; }
+.import-dialog::backdrop { background: #09251e88; backdrop-filter: blur(3px); }
+.dialog-head, .dialog-actions, .textarea-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dialog-head h2 { font-size: 25px; }
+.import-dialog .muted { color: var(--muted); margin: 8px 0 22px; font-size: 13px; }
+.field-label { font-size: 13px; font-weight: 600; }
+.import-dialog input[type="text"], .import-dialog #analysis-name, .import-dialog textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid #b8c6b8;
+  border-radius: 8px;
+  padding: 11px 12px;
+  margin-top: 8px;
+  background: white;
+}
+.import-dialog #analysis-name::placeholder, .import-dialog textarea::placeholder { color: #62716b; }
+.import-dialog textarea {
+  min-height: 130px;
+  height: min(21vh, 240px);
+  resize: vertical;
+  font: 500 13px/1.6 var(--mono);
+  background: #f8faf4;
+}
+.textarea-label { margin-top: 17px; }
+.file-upload {
+  position: relative;
+  color: var(--green);
+  font-weight: 600;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  padding: 6px 0;
+}
+.file-upload input { opacity: 0; position: absolute; inset: 0; width: 100%; cursor: pointer; }
+.file-upload:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
+.input-help { font-size: 12px; margin-top: 7px; color: var(--muted); }
+.form-error { margin-top: 12px; color: #a22c12; font-weight: 550; font-size: 13px; overflow-wrap: anywhere; }
+.dialog-command { display: grid; gap: 6px; margin: 18px 0; padding: 15px; background: #ebf3e6; border-radius: 8px; }
+.dialog-command span { font-size: 12px; font-weight: 620; }
+.dialog-command code { font-size: 12px; overflow-wrap: anywhere; }
+.dialog-command small { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.dialog-actions { justify-content: end; }
+@media (max-width: 600px) {
+  .dialog-head h2 { font-size: 21px; }
+  .import-dialog textarea, .import-dialog #analysis-name { font-size: 16px; }
+  .import-dialog .dialog-command { padding: 12px; }
+  .dialog-actions { gap: 8px; }
+  .import-dialog .dialog-actions button { padding-inline: 10px; }
+}

@@ -205,13 +205,14 @@ test("zero-time ANALYZE keeps measured work bars at zero instead of showing cost
     .getByLabel("EXPLAIN JSON", { exact: true })
     .fill(JSON.stringify([{ Plan: zeroTimePlan }]));
   await page.getByRole("button", { name: "Analyze plan" }).click();
+  await page.getByRole("button", { name: "Table", exact: true }).click();
   const heading = page.locator(".tree-column-head > span").last();
   await expect(heading).toContainText("INCLUSIVE WORK");
   await expect(heading).toContainText("TIME × LOOPS");
   await expect(page.locator(".row-time > strong")).toHaveText(["0 ms", "0 ms"]);
   expect(
     await page
-      .locator(".mini-track > span")
+      .locator(".row-time .mini-track > span")
       .evaluateAll((bars) =>
         bars.map((bar) => (bar as HTMLElement).style.width),
       ),
@@ -249,6 +250,7 @@ for (const fixture of [
       .getByLabel("EXPLAIN JSON", { exact: true })
       .fill(JSON.stringify([{ Plan: fixture.plan }]));
     await page.getByRole("button", { name: "Analyze plan" }).click();
+    await page.getByRole("button", { name: "Table", exact: true }).click();
     const heading = page.locator(".tree-column-head > span").last();
     await expect(heading).toContainText("ESTIMATED COST");
     await expect(heading).toContainText("PLANNER UNITS");
@@ -259,7 +261,7 @@ for (const fixture of [
     ]);
     expect(
       await page
-        .locator(".mini-track > span")
+        .locator(".row-time .mini-track > span")
         .evaluateAll((bars) =>
           bars.map((bar) => (bar as HTMLElement).style.width),
         ),

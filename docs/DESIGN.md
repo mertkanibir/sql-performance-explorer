@@ -1,57 +1,49 @@
 # PlanScope workbench
 
-PlanScope is a query-plan inspection tool. The interface places the imported capture, measurements, execution tree, and selected operation together. The visual language uses small rectangular surfaces, rules, restrained color, and aligned numeric columns so the plan remains the subject.
+PlanScope is a local PostgreSQL query-plan inspector. Its execution map follows rows from scans toward the root. Selecting an operation opens the measured work, predicates and raw node data for that exact path.
 
 ## Identity
 
-The mark is an execution tree: a single source branches into two operations. The inset on one operation distinguishes inspection from a generic list. It is drawn as SVG and remains readable as a favicon.
+The reticle in the PlanScope mark and the graduated rings around each operation share one visual language. The bundled artwork and typography keep the workbench independent of external services.
 
-- `public/planscope-mark.svg`: square application mark and favicon.
-- `public/planscope-logo.svg`: mark and wordmark for repository documentation.
-- Forest green (`#174b3c`, `#215d46`): identity, primary action, selected operations.
-- Pale green and neutral surfaces: library, code context, table divisions.
-- Amber: review signals and SQL literals. Warnings also use an icon and explicit text.
-- Inter: interface labels and prose. System monospace: SQL, identifiers, node paths, timings, and numeric measurements.
+- `public/planscope-mark.svg` is the square application icon and favicon.
+- `public/planscope-logo.svg` pairs the icon with the repository wordmark.
+- `public/field.svg` draws the line field in the navigation rail. It is decorative.
+- `src/components/Operator.tsx` draws operation glyphs, the tick marks and the data-driven SVG arcs.
+- Deep spruce (`#0d3831`) identifies the workspace. Lime (`#c9f98c`) marks the import action and active navigation. The canvas uses warm paper (`#f6f6f0`) and a dot grid. Orange (`#f07337`) marks operations with review warnings. Each warning also has an icon and text.
+- Space Grotesk sets headings and summary measurements, Inter sets interface text, and IBM Plex Mono sets SQL, identifiers and node readings. The three font licenses are included in this directory.
 
-These assets are original vector artwork and use the repository's MIT license. The type remains locally bundled; no external image or font service is needed.
+## Reading the diagram
 
-## Information layout
+The filled center shows the selected operation. The arc compares the chosen measure to the maximum across the **whole** plan. Search and collapse keep that scale stable. Table bars use exactly the same values. A recorded zero stays zero, and absent measurements have an explicit label.
 
-The header identifies the tool and its local workspace. The left rail contains the three views, bundled captures, and saved browser-local analyses. There is no simulated database connection or service health status.
+- **Time × loops** shows inclusive work in milliseconds. Parent and child timings overlap. Never add them.
+- **Cost** shows the planner's inclusive estimate in cost units.
+- **Rows / loop** shows observed rows when available, or estimates for a plan without actual measurements.
 
-The current capture shows provenance before measurements. Bundled examples include their SQL statement in a collapsible code section. Imported JSON does not invent a SQL statement: PostgreSQL plans need not contain the original query text.
+Connection lines indicate flow direction. Their width, number and animation speed encode no measurements. Straight runs use the full-size instruments. Branches use smaller instruments with orthogonal connectors. Shared trunks keep plans with many siblings legible. Larger plans open in the table above 40 nodes, with the map available on demand.
 
-The tree uses one consistent scale for inclusive work or estimated planner cost. It never substitutes planner cost for a recorded zero time. The selected row, node inspector, and review signals share the same node IDs. Tree timings are inclusive and cannot be summed.
+Search matches operation type, relation, index or node ID. Ancestors stay visible while filtering, and clearing the query restores the previous collapse state. Choosing a review signal reveals its branch and selects the matching node. The inspector compares per-loop row counts and exposes planner costs, inclusive buffers and raw JSON separately.
 
-Operation search matches type, relation, index, and path by case-insensitive substring. It shows matching operations together with their ancestors. Search temporarily reveals results inside collapsed branches; clearing it restores the prior collapse state. A result count and an explicit empty state make filtering visible. The inspector retains the selected operation while searching.
+Comparison bars put both captures on one scale for execution time, root cost or operation count. An operation in either tree opens that plan in the inspector. The two trees may have different shapes. The comparison does not infer a one-to-one mapping.
 
-The inspector keeps execution and cardinality measurements visible. Planner cost, buffers, and raw JSON expand independently. The comparison view keeps statement measurements and both tree shapes visible without assuming equivalent nodes.
+## Responsive behavior and access
 
-## Responsive behavior and interaction
+Short query paths fit horizontally on phones. Longer paths turn vertically, and branching plans retain separate lanes. Fit, zoom, native scrolling and drag-to-pan support larger maps. The table switches to stacked rows on narrow screens. The node inspector follows the map there and includes a link back to it.
 
-Below 760 px, navigation becomes a compact horizontal row and the inspector follows the execution tree. Metrics use two columns; very narrow screens put units below values. SQL wraps on mobile. Wide comparison tables scroll inside their own container.
-
-Buttons, native details controls, dialog dismissal, and focus indicators work with a keyboard. State changes do not move the analysis surface. The interface honors reduced-motion preferences.
+Tab enters controls, arrow keys move between map operations, and Enter opens the selected reading. The native import dialog restores focus on dismissal. Reduced motion disables all transitions and animated connector marks. No network request is needed to import or analyze a capture.
 
 ## Verify and refresh evidence
 
-From the repository root:
+Run `npm run check` after installing dependencies and Playwright Chromium. Set `PLAYWRIGHT_PORT` to use another local test port. Run `npm run experiment` to reproduce the PostgreSQL captures in the ignored `demo/generated/` directory.
 
-```bash
-npm run test
-npm run build
-npm run test:e2e
-npm run experiment
-```
+| Browser artifact | What it shows |
+| --- | --- |
+| `docs/screenshot.png` | Baseline query with the sequential scan selected |
+| `docs/regional-join.png` | A captured join with two input branches |
+| `docs/comparison.png` | Baseline and indexed query comparison |
+| `docs/mobile.png` | Phone layout at 390 px |
+| `docs/import-dialog.png` | Local JSON import |
+| `docs/motion-demo.webm` | Selection, comparison, join, measure switching, import and guide |
 
-The browser suite refreshes these files from the actual app:
-
-| File                     | Capture                                            |
-| ------------------------ | -------------------------------------------------- |
-| `docs/screenshot.png`    | Baseline execution tree and selected scan, 1440 px |
-| `docs/comparison.png`    | Recorded baseline and indexed comparison, 1440 px  |
-| `docs/mobile.png`        | Mobile execution workbench, 390 px                 |
-| `docs/import-dialog.png` | JSON import dialog, 1280 px                        |
-| `docs/motion-demo.webm`  | Short interaction walkthrough                      |
-
-Fonts finish loading before screenshots. Each browser story starts with a fresh context, so evidence contains the bundled captures and no saved personal query plans. The mobile test also checks 320 px and 390 px metric widths; document overflow alone would not catch a unit clipped inside a panel.
+The browser suite refreshes the files using fresh contexts and local samples. Screenshot tests wait for fonts. Layout checks exercise 320, 390, 760, 1280 and 1440 px widths.

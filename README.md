@@ -14,9 +14,9 @@
   <a href="https://playwright.dev/"><img src="https://img.shields.io/badge/Playwright-2EAD33?style=plastic&logoColor=white" alt="Playwright" /></a>
 </p>
 
-PlanScope turns PostgreSQL `EXPLAIN` JSON into a compact execution tree, review signals, and a before/after comparison. It helps answer a practical question: _did that database change actually improve this query?_
+PlanScope turns PostgreSQL `EXPLAIN` JSON into an interactive execution map. Follow a row from scan to result, inspect an expensive operation, then compare the same query before and after a database change.
 
-Built with React, TypeScript, and Vite, with locally bundled Inter typography. Analysis happens in the browser, with no database credentials, AI service, or backend required.
+The dashboard opens on a recorded query over 200,000 orders. It runs in the browser with no database credentials or backend.
 
 <p align="center">
   <a href="docs/screenshot.png"><img src="docs/screenshot.png" alt="PlanScope exploring a captured PostgreSQL query plan" width="960" /></a>
@@ -33,16 +33,18 @@ Built with React, TypeScript, and Vite, with locally bundled Inter typography. A
 
 ## What it does
 
-- Paste or upload PostgreSQL JSON and get actionable parse errors.
+- Paste, drop or upload PostgreSQL JSON and get actionable parse errors.
+- Follow the **Map** from inputs to output. Choose inclusive work, estimated cost or rows per loop. Each ring scales to the largest reading across the whole plan.
+- Pan, zoom or fit the map. Use the arrow keys to move between operators and Enter to inspect one. Switch to **Table** for aligned measurements.
 - Search operations by type, relation, index, or node ID while preserving each match’s ancestor context. Expand or collapse the full tree.
 - Inspect any operation’s predicates, costs, rows, loops, buffers, and original JSON. Cost and buffer groups expand when needed.
 - Compare estimated and actual **rows per loop**, including zero-row and never-executed operations.
 - Inspect deterministic signals for large cardinality differences, selective sequential scans, disk sorts, repeated operations, and parallel work.
-- Compare statement execution times, root planner costs, node counts, and tree shapes.
-- Save up to 20 analyses in browser-local storage, reload them, or delete them.
+- Compare execution times, root costs, node counts and tree shapes. Open an operation from either comparison tree to inspect its plan.
+- Save up to 20 analyses in browser-local storage, reload them, delete them or undo a deletion.
 - Export a Markdown report with provenance, node measurements, signals, comparisons, and interpretation limits.
 - Work with ordinary `EXPLAIN`, `EXPLAIN ANALYZE`, and `ANALYZE` with `TIMING OFF`.
-- A compact workbench with a visible sample statement, quiet state changes, keyboard focus indicators, and mobile layouts down to 320 px. Selecting an operation preserves keyboard focus.
+- Open **SQL** on a sample to inspect or copy the exact statement. Narrow layouts support screens down to 320 px and honor reduced motion.
 
 ## Run locally
 
@@ -53,7 +55,7 @@ npm ci
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173**. The dev server binds to localhost. No environment variables or database setup are needed to use the included plans.
+Open [the local app](http://127.0.0.1:5173). The dev server binds to localhost. No environment variables or database setup are needed to use the included plans.
 
 ```bash
 npm run build        # Type-check and produce dist/
@@ -69,10 +71,20 @@ The checked-in plans were captured on PostgreSQL **18.6**, compiled to WebAssemb
 1. Open the baseline and select **Seq Scan**. Notice the filter and **199,980 rows discarded** signal.
 2. Select **Sort** to see ordering, inclusive timing, and raw node properties.
 3. Open **Compare plans**. The default comparison contains the indexed capture. Inspect the added bitmap index scan and the execution delta.
-4. Select **Estimates only** to see how missing measurements are represented rather than invented. This example is derived from the baseline by removing observed measurements.
-5. Import your own output, save it, reload the page, and export the report.
+4. Open **Regional join** to follow orders and customers into a hash join. Change the measure to **Rows / loop** to see 160,000 paid orders become four regional totals.
+5. Select **Estimates only** to see how missing measurements are represented rather than invented. This example is derived from the baseline by removing observed measurements.
+6. Import your own output, save it, reload the page, and export the report.
 
 ![Before and after comparison](docs/comparison.png)
+
+<details>
+<summary>Inspect the regional join sample</summary>
+
+![A hash join between the orders and customers scans](docs/regional-join.png)
+
+This sample joins 200,000 orders to 10,000 customers and groups the paid orders by region. The [capture metadata](demo/regionSource.json) includes the exact SQL, engine and execution time.
+
+</details>
 
 ### Reproduce the experiment
 
@@ -82,7 +94,7 @@ A real PostgreSQL server is optional. The bundled script runs the same SQL in an
 npm run experiment
 ```
 
-It writes new `before.json`, `after.json`, and provenance to **`demo/generated/`**, leaving the checked-in captures intact. Import the generated plans to inspect your own run. This script is a developer dependency; the browser app does not ship or run PGlite.
+It writes fresh before, after and regional join plans plus their provenance to **`demo/generated/`**, leaving the checked-in captures intact. It also verifies that the regional totals account for all 160,000 paid orders. Import the generated plans to inspect your own run. The script runs PGlite only in the development environment.
 
 For a PostgreSQL server, use an empty disposable database:
 
@@ -90,7 +102,7 @@ For a PostgreSQL server, use an empty disposable database:
 psql "$DATABASE_URL" -f demo/setup.sql
 ```
 
-Copy only each JSON array from the output into PlanScope. `setup.sql` creates a sample table, inserts data, captures the baseline, adds the index, and captures the indexed plan. It is intended for an empty test database and is not idempotent. Full capture metadata is in [demo/provenance.json](demo/provenance.json).
+Copy only each JSON array from the output into PlanScope. `setup.sql` creates a sample table, inserts data, captures the baseline, adds the index, captures the indexed plan, then adds the customer table and captures the regional join. It is intended for an empty test database and is not idempotent. Full capture metadata is in [demo/provenance.json](demo/provenance.json).
 
 For your own read-only query:
 
@@ -122,10 +134,11 @@ The application has one input boundary: `parsePlan` validates JSON before it bec
 | Area         | Files                                    | Responsibility                                                       |
 | ------------ | ---------------------------------------- | -------------------------------------------------------------------- |
 | Plan model   | `src/lib/plan.ts`                        | Parsing, metrics, heuristics, comparison, report generation          |
+| Map          | `src/lib/layout.ts`, `src/components/PlanMap.tsx` | Responsive tree layout, routed branches and interactive gauges |
 | Persistence  | `src/lib/storage.ts`                     | Versioned local library, schema checks, quota handling               |
 | UI           | `src/App.tsx`, `src/components/`         | Import, exploration, comparison, capture guide                       |
 | Captures     | `demo/`                                  | Original PostgreSQL output, SQL, provenance, reproducible experiment |
-| Verification | `src/lib/*.test.ts`, `tests/app.spec.ts` | Numeric/structural behavior and full browser flows                   |
+| Verification | `src/lib/*.test.ts`, `tests/*.spec.ts` | Numeric/structural behavior and full browser flows                   |
 
 The workbench layout, vector identity, color roles, and screenshot workflow are documented in [docs/DESIGN.md](docs/DESIGN.md).
 
@@ -139,7 +152,7 @@ The workbench layout, vector identity, color roles, and screenshot workflow are 
 
 **Inclusive measurements.** PostgreSQL timings and costs include descendant work. Node actual times and rows are per-loop averages. PlanScope multiplies them by actual loops to show inclusive work and approximate aggregate output, while cardinality error compares per-loop rows. It deliberately avoids computed self time and a misleading “percentage of execution time.” Parallel workers can overlap, so node work is not wall-clock duration. Buffer counters are already accumulated and are never multiplied by loops or summed across the tree.
 
-**Small dependency surface.** The UI uses React and Lucide icons, native dialogs/downloads, and ordinary CSS. Inter is bundled locally through Fontsource; its [OFL license](docs/INTER-LICENSE.txt) is included. PGlite is used only for the reproducible developer experiment. No database engine is included in the production client bundle.
+**Small dependency surface.** The UI uses React and Lucide icons, native dialogs/downloads, and ordinary CSS. Fontsource bundles [Space Grotesk](docs/SPACE-GROTESK-LICENSE.txt), [Inter](docs/INTER-LICENSE.txt) and [IBM Plex Mono](docs/IBM-PLEX-MONO-LICENSE.txt) locally. Each link opens its OFL license. PGlite is used only for the reproducible developer experiment. No database engine is included in the production client bundle.
 
 ## Verification
 
@@ -153,15 +166,14 @@ npm run experiment
 
 Verified locally on Node.js 24.22.3:
 
-- **36 unit tests**: captured-plan parsing; wrapper/bare-node input; loops and zero loops; ordinary EXPLAIN and TIMING OFF; zero-row cardinality differences; malformed, oversized, deep, and numerically overflowing input; heuristics; comparison; report content; storage recovery and quota errors.
-- **11 Chromium browser stories**: tree selection/collapse/expand; saving and reload; invalid input and import; report download/content; estimates-only mode; real-plan comparison/import/swap; file upload; SQL download; Escape dismissal; mobile layout without page overflow or clipped metric values at 320 px and 390 px; zero-time ANALYZE work bars; planner-cost labels for ordinary EXPLAIN and TIMING OFF; reduced-motion usability; focus preservation and steady main content during inspection; contextual search, empty-search recovery, collapse-state preservation, and expandable inspector measurements.
+- **39 unit tests** cover tree layout, parsing, loop-aware metrics, zero rows, missing timings, numeric limits, review signals, comparisons, report content and storage recovery.
+- **16 Chromium browser stories** cover map and table selection, keyboard navigation, zoom, fit, measures, branching, search, collapse, local saving and undo, drag and file import, validation, report downloads, comparison drill-down, estimated plans, zero-time operations, reduced motion, dialog focus and responsive layout from 320 to 1440 px.
 - **Production build**: strict TypeScript check and Vite build.
 - **Reproducible database experiment**: original and indexed SQL return identical rows.
 - **Browser observation**: no uncaught page errors, no external network requests during the verified flows, and a 390 px mobile page with no document overflow.
 
-The GitHub Actions workflow runs clean installs, the unit suite, build, actual database experiment, and Chromium stories on Node 24. Failed browser traces are uploaded as artifacts. Screenshots in `docs/` were refreshed from the working local app after fonts loaded. A [short interaction recording](docs/motion-demo.webm) shows node selection, comparison, capture instructions, and the import dialog.
+The GitHub Actions workflow runs clean installs, the unit suite, build, actual database experiment, and Chromium stories on Node 24. Failed browser traces are uploaded as artifacts. Screenshots in `docs/` were refreshed from the working local app after fonts loaded. A [short interaction recording](docs/motion-demo.webm) shows node selection, comparison, the regional join, changing measures, capture instructions and the import dialog.
 
-![The mobile workbench](docs/mobile.png)
 
 ## Limits
 

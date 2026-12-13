@@ -11,6 +11,7 @@ export function ImportDialog({ mode, onClose, onImport }: Props) {
   const [input, setInput] = useState('');
   const [name, setName] = useState('');
   const [error, setError] = useState('');
+  const [dragging, setDragging] = useState(false);
   useEffect(() => {
     const opener = document.activeElement;
     const modal = dialog.current;
@@ -30,7 +31,7 @@ export function ImportDialog({ mode, onClose, onImport }: Props) {
     }
     try {
       setInput(await file.text());
-      setName(file.name.replace(/\.json$/i, ''));
+      setName(file.name.replace(/\.json$/i, '').slice(0, 80));
       setError('');
     } catch {
       setError('Unable to read this file. Try pasting the JSON instead.');
@@ -38,7 +39,26 @@ export function ImportDialog({ mode, onClose, onImport }: Props) {
   };
   return (
     <dialog
-      className="import-dialog"
+      className={dragging ? 'import-dialog drag-ready' : 'import-dialog'}
+      onDragOver={(event) => {
+        if (!event.dataTransfer.types.includes('Files')) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'copy';
+        setDragging(true);
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+      }}
+      onDrop={(event) => {
+        if (!event.dataTransfer.types.includes('Files')) return;
+        event.preventDefault();
+        setDragging(false);
+        if (event.dataTransfer.files.length !== 1) {
+          setError('Drop one JSON file at a time.');
+          return;
+        }
+        void load(event.dataTransfer.files[0]);
+      }}
       ref={dialog}
       onCancel={onClose}
       aria-labelledby="import-title"
@@ -70,7 +90,7 @@ export function ImportDialog({ mode, onClose, onImport }: Props) {
           </button>
         </div>
         <p className="muted">
-          Paste JSON output from PostgreSQL or upload a plan file. Processing stays in this browser.
+          Paste PostgreSQL JSON or drop a file here. Plans stay in this browser.
         </p>
         <label className="field-label" htmlFor="analysis-name">
           Analysis name
@@ -93,6 +113,7 @@ export function ImportDialog({ mode, onClose, onImport }: Props) {
               accept=".json,application/json"
               onChange={(e) => {
                 void load(e.target.files?.[0]);
+                e.target.value = '';
               }}
             />
           </label>
@@ -106,6 +127,7 @@ export function ImportDialog({ mode, onClose, onImport }: Props) {
             if (error) setError('');
           }}
           spellCheck={false}
+          aria-invalid={!!error}
           aria-describedby={error ? 'import-error' : 'json-help'}
         />
         <p id="json-help" className="input-help">

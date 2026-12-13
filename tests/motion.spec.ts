@@ -35,7 +35,15 @@ test('inspection preserves focus and the main surface while views and dialogs ch
   await page.waitForTimeout(900);
   await page.getByRole('button', { name: 'Compare plans', exact: true }).click();
   await expect(page.getByText('98.55% lower', { exact: true })).toBeVisible();
-  await page.waitForTimeout(1600);
+  await page.waitForTimeout(1200);
+  await page.getByRole('button', { name: 'Operation count', exact: true }).click();
+  await page.waitForTimeout(900);
+  await page.getByRole('button', { name: 'Regional join', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Hash Join', exact: true })).toBeVisible();
+  await page.waitForTimeout(1100);
+  await page.getByLabel('Operation measure').selectOption('rows');
+  await page.waitForTimeout(1000);
+  await page.getByRole('button', { name: 'Before index', exact: true }).click();
   await page.getByRole('button', { name: 'Execution plan', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Execution plan', exact: true })).toBeVisible();
   await page.waitForTimeout(700);

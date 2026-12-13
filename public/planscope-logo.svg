@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="64" viewBox="0 0 320 64"><rect width="56" height="56" y="4" rx="7" fill="#174b3c"/><path d="M17 18v28m0-14h21M17 46h21" stroke="#c1dfc7" stroke-width="2"/><path d="M11 13h12v10H11zM32 27h13v10H32zM32 41h13v10H32z" fill="#f4f5ee"/><path d="M35 30h7v4h-7z" fill="#174b3c"/><text x="73" y="42" fill="#202923" font-family="Arial,Helvetica,sans-serif" font-size="35" font-weight="600" letter-spacing="-1.3">PlanScope</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="66" viewBox="0 0 300 66">
+  <g transform="translate(0 3) scale(1.5)"><rect width="40" height="40" rx="9" fill="#0d3831" /><g fill="none" stroke="#c9f98c" stroke-width="3">
+    <circle cx="20" cy="20" r="16" stroke-dasharray="20 5.133" transform="rotate(7.5 20 20)" />
+    <ellipse cx="20" cy="20" rx="9.7" ry="16" transform="rotate(42 20 20)" />
+    <circle cx="20" cy="20" r="3.5" fill="#c9f98c" stroke="none" />
+  </g></g>
+  <text x="75" y="47" fill="#0d3831" font-family="Arial,Helvetica,sans-serif" font-size="43" font-weight="bold" letter-spacing="-1.4">PlanScope</text>
+</svg>

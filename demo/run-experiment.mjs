@@ -20,6 +20,29 @@ try {
   assert.deepEqual(indexedRows, baselineRows, 'Index experiment must preserve results');
   assert.equal(indexedRows.length, 20);
   const postgresVersion = (await db.query('SELECT version() AS version')).rows[0].version;
+  const [regionSetup, regionExplain] = setup
+    .split('-- Regional revenue dataset:')[1]
+    .split('-- Capture regional revenue:');
+  const regionQuery = regionExplain.slice(regionExplain.indexOf('SELECT')).trim();
+  await db.exec(regionSetup);
+  const regions = (await db.query(regionExplain)).rows[0]['QUERY PLAN'];
+  const revenue = (await db.query(regionQuery)).rows;
+  assert.equal(revenue.length, 4);
+  assert.equal(
+    revenue.reduce((sum, row) => sum + Number(row.paid_orders), 0),
+    160000,
+  );
+  const regionSource = {
+    capturedAt: new Date().toISOString(),
+    engine: source.engine,
+    postgresVersion,
+    orderRows: 200000,
+    customerRows: 10000,
+    paidOrders: 160000,
+    query: regionQuery,
+    executionMs: regions[0]['Execution Time'],
+    caveat: source.caveat,
+  };
   const provenance = {
     capturedAt: new Date().toISOString(),
     engine: '@electric-sql/pglite 0.5.9 (real PostgreSQL compiled to WebAssembly)',
@@ -35,7 +58,7 @@ try {
   };
   const output = new URL('./generated/', import.meta.url);
   await mkdir(output, { recursive: true });
-  for (const [name, data] of Object.entries({ before, after, provenance }))
+  for (const [name, data] of Object.entries({ before, after, provenance, regions, regionSource }))
     await writeFile(new URL(`${name}.json`, output), JSON.stringify(data, null, 2) + '\n');
   console.log(
     JSON.stringify(
@@ -44,6 +67,8 @@ try {
         baselineMs: provenance.baselineExecutionMs,
         indexedMs: provenance.indexedExecutionMs,
         identicalResultRows: indexedRows.length,
+        regionMs: regionSource.executionMs,
+        groups: revenue.length,
       },
       null,
       2,

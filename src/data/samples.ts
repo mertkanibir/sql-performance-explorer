@@ -1,8 +1,12 @@
+import regions from '../../demo/regions.json';
+import regionSource from '../../demo/regionSource.json';
 import before from '../../demo/before.json';
 import after from '../../demo/after.json';
 import provenance from '../../demo/provenance.json';
 export const baselineSample = JSON.stringify(before, null, 2);
 export const optimizedSample = JSON.stringify(after, null, 2);
+export const regionSample = JSON.stringify(regions, null, 2);
+export const regionQuery = regionSource.query;
 export const sampleProvenance = provenance;
 function estimatesOnly(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(estimatesOnly);

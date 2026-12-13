@@ -30,3 +30,21 @@ FROM planscope_orders
 WHERE customer_id = 4242 AND status = 'paid'
 ORDER BY created_at DESC
 LIMIT 20;
+
+-- Regional revenue dataset:
+CREATE TABLE planscope_customers (
+  customer_id integer PRIMARY KEY,
+  region text NOT NULL
+);
+INSERT INTO planscope_customers
+SELECT id, (ARRAY['North', 'South', 'East', 'West'])[1 + id % 4]
+FROM generate_series(0, 9999) AS id;
+ANALYZE planscope_customers;
+
+-- Capture regional revenue:
+EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)
+SELECT c.region, count(*) AS paid_orders, sum(o.total) AS revenue
+FROM planscope_orders AS o
+JOIN planscope_customers AS c ON c.customer_id = o.customer_id
+WHERE o.status = 'paid'
+GROUP BY c.region;
