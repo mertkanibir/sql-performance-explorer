@@ -8,8 +8,14 @@
 <p align="center">Turn PostgreSQL EXPLAIN JSON into an interactive map. Inspect a scan, follow a join and compare query plans in your browser.</p>
 
 <p align="center">
-  <a href="#run-locally">Run locally</a> &nbsp; · &nbsp; <a href="docs/demo-15s.mp4">15-second demo</a> &nbsp; · &nbsp; <a href="docs/motion-demo.webm">Walkthrough</a> &nbsp; · &nbsp; <a href="#a-real-demo">Explore the samples</a> &nbsp; · &nbsp; <a href="#reproduce-the-experiment">Reproduce the experiment</a>
+  <a href="#run-locally">Run locally</a> &nbsp; · &nbsp; <a href="#15-second-demo">15-second demo</a> &nbsp; · &nbsp; <a href="docs/motion-demo.webm">Walkthrough</a> &nbsp; · &nbsp; <a href="#a-real-demo">Explore the samples</a> &nbsp; · &nbsp; <a href="#reproduce-the-experiment">Reproduce the experiment</a>
 </p>
+
+## 15-second demo
+
+Compare the same PostgreSQL lookup before and after adding an index. In this sample, execution time drops from 21.659 ms to 0.313 ms.
+
+https://github.com/user-attachments/assets/94949e64-32a0-44b6-86b3-25ef83f25e2c
 
 <p align="center">
   <a href="docs/preview.png"><img src="docs/preview.png" width="960" alt="PlanScope mapping a regional revenue hash join on desktop and an orders lookup on a phone" /></a>
