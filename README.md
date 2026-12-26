@@ -8,7 +8,7 @@
 <p align="center">Turn PostgreSQL EXPLAIN JSON into an interactive map. Inspect a scan, follow a join and compare query plans in your browser.</p>
 
 <p align="center">
-  <a href="#run-locally">Run locally</a> &nbsp; · &nbsp; <a href="docs/motion-demo.webm">Walkthrough</a> &nbsp; · &nbsp; <a href="#a-real-demo">Explore the samples</a> &nbsp; · &nbsp; <a href="#reproduce-the-experiment">Reproduce the experiment</a>
+  <a href="#run-locally">Run locally</a> &nbsp; · &nbsp; <a href="docs/demo-15s.mp4">15-second demo</a> &nbsp; · &nbsp; <a href="docs/motion-demo.webm">Walkthrough</a> &nbsp; · &nbsp; <a href="#a-real-demo">Explore the samples</a> &nbsp; · &nbsp; <a href="#reproduce-the-experiment">Reproduce the experiment</a>
 </p>
 
 <p align="center">
